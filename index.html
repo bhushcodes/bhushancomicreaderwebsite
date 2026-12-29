@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BhuShanComicReader — Neo-Brutalism Comic Reader for macOS &amp; Android</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FBF7EE;
+      --dot: #DDD5C5;
+      --surface: #FFFFFF;
+      --surface-alt: #F3ECE0;
+      --text: #171717;
+      --muted: #474747;
+      --border: #171717;
+      --yellow: #FFE100;
+      --lime: #9EFF00;
+      --blue: #1E75FF;
+      --pink: #FF49B0;
+      --cyan: #00E5FF;
+      --orange: #FF6B00;
+      --mint: #A8E6CF;
+      --shadow: 5px 5px 0px #171717;
+      --shadow-sm: 3px 3px 0px #171717;
+    }
+
+    body.dark {
+      --bg: #121212;
+      --dot: #2A2A2A;
+      --surface: #1E1E1E;
+      --surface-alt: #282828;
+      --text: #F5F0E8;
+      --muted: #B8B2A6;
+      --border: #000000;
+      --shadow: 5px 5px 0px #000000;
+      --shadow-sm: 3px 3px 0px #000000;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--dot) 1.5px, transparent 1.5px);
+      background-size: 20px 20px;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--surface);
+      border-bottom: 3px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 1.15rem;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--yellow);
+      border: 2.5px solid var(--border);
+      border-radius: 6px;
+      box-shadow: 2px 2px 0 var(--border);
+      display: grid;
+      place-items: center;
+      color: #171717;
+    }
+    .brand span { color: var(--pink); }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .nav-link {
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      padding: 7px 12px;
+      border: 2px solid transparent;
+      border-radius: 6px;
+    }
+    .nav-link.active, .nav-link:hover {
+      background: var(--yellow);
+      color: #171717;
+      border-color: var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 0.8rem;
+      text-decoration: none;
+      color: #171717;
+      background: var(--yellow);
+      border: 2.5px solid var(--border);
+      border-radius: 6px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.08s ease;
+    }
+    .btn:hover { transform: translate(-1px, -1px); }
+    .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--border); }
+    .btn-sm { padding: 7px 12px; font-size: 0.75rem; }
+    .btn-lime { background: var(--lime); }
+    .btn-cyan { background: var(--cyan); }
+    .btn-pink { background: var(--pink); color: #FFFFFF; }
+    .btn-blue { background: var(--blue); color: #FFFFFF; }
+    .btn-white { background: #FFFFFF; color: #171717; }
+    .btn-dark { background: #171717; color: #FFFFFF; }
+    .btn-icon { padding: 8px; }
+
+    /* Container */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 48px 20px;
+    }
+
+    /* Hero */
+    .hero { text-align: center; padding-top: 36px; }
+    .badges {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+    .pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border: 2px solid var(--border);
+      border-radius: 4px;
+      color: #171717;
+      box-shadow: 2px 2px 0 var(--border);
+    }
+    .hero h1 {
+      font-size: clamp(2.1rem, 5vw, 3.6rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 18px;
+    }
+    .word-box {
+      display: inline-block;
+      padding: 2px 14px;
+      border: 3px solid var(--border);
+      border-radius: 6px;
+      box-shadow: var(--shadow);
+      margin: 4px 4px;
+    }
+    .hero p {
+      max-width: 680px;
+      margin: 0 auto 26px;
+      color: var(--muted);
+      font-size: 1.05rem;
+      font-weight: 500;
+    }
+    .hero-ctas {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 32px;
+    }
+
+    /* Interactive Simulator */
+    .sim-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .sim-window {
+      max-width: 920px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 3px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 8px 8px 0 var(--border);
+      overflow: hidden;
+      text-align: left;
+    }
+    .sim-titlebar {
+      background: var(--yellow);
+      color: #171717;
+      border-bottom: 3px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+    .dots { display: flex; gap: 6px; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #171717; }
+    .sim-body {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      min-height: 310px;
+    }
+    .sim-sidebar {
+      background: var(--surface-alt);
+      border-right: 3px solid var(--border);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sim-nav-item {
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      border: 2px solid transparent;
+      border-radius: 4px;
+      cursor: pointer;
+      background: transparent;
+      color: var(--text);
+      text-align: left;
+    }
+    .sim-nav-item.active {
+      background: var(--yellow);
+      color: #171717;
+      border-color: var(--border);
+      box-shadow: 2px 2px 0 var(--border);
+    }
+    .sim-main { padding: 18px; }
+    .sim-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .sim-comic {
+      border: 2.5px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+    .sim-cover {
+      height: 110px;
+      border: 2px solid var(--border);
+      margin-bottom: 8px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.8rem;
+      color: #171717;
+    }
+
+    /* Section Headings */
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .accent-bar {
+      width: 6px;
+      height: 30px;
+      border-radius: 3px;
+      background: var(--blue);
+      border: 1.5px solid var(--border);
+    }
+    .section-head h2 {
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .section-sub {
+      color: var(--muted);
+      margin-bottom: 24px;
+      font-size: 0.98rem;
+    }
+
+    /* Feature Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+    }
+    .feature-card {
+      border: 3px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      color: #171717;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .feature-icon {
+      width: 40px;
+      height: 40px;
+      background: #FFFFFF;
+      border: 2.5px solid #171717;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+    }
+    .feature-card h3 { font-size: 1.15rem; font-weight: 800; }
+    .feature-card p { font-size: 0.9rem; font-weight: 500; flex: 1; }
+    .feature-tag {
+      align-self: flex-start;
+      background: #171717;
+      color: #FFFFFF;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 4px;
+    }
+
+    /* Shortcuts */
+    .shortcuts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 14px;
+    }
+    .shortcut-card {
+      background: var(--surface);
+      border: 2.5px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .kbd {
+      background: var(--yellow);
+      color: #171717;
+      border: 2px solid var(--border);
+      border-radius: 4px;
+      padding: 3px 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    /* Download Banner */
+    .download-banner {
+      background: var(--yellow);
+      color: #171717;
+      border: 3px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 7px 7px 0 var(--border);
+      padding: 38px 24px;
+      text-align: center;
+    }
+    .download-banner h2 {
+      font-size: clamp(1.7rem, 3.5vw, 2.5rem);
+      font-weight: 800;
+      margin: 12px 0 8px;
+    }
+    .code-box {
+      display: inline-block;
+      margin-top: 18px;
+      background: #171717;
+      color: var(--lime);
+      padding: 10px 18px;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    /* Connect Grid */
+    .connect-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .connect-card {
+      border: 3px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      color: #171717;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .handle-pill {
+      display: inline-block;
+      background: #171717;
+      color: var(--lime);
+      padding: 6px 12px;
+      border-radius: 5px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      align-self: flex-start;
+    }
+
+    .amt-btn {
+      background: #FFFFFF;
+      color: #171717;
+      border: 2px solid #171717;
+      border-radius: 4px;
+      padding: 5px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .amt-btn.active {
+      background: #171717;
+      color: var(--yellow);
+    }
+    .qr-box {
+      background: #FFFFFF;
+      border: 3px solid #171717;
+      border-radius: 8px;
+      box-shadow: 4px 4px 0 #171717;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 175px;
+      color: #171717;
+      text-align: center;
+    }
+    #upiQr {
+      width: 140px;
+      height: 140px;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 3px solid var(--border);
+      background: var(--surface);
+      padding: 22px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    @media (max-width: 720px) {
+      .sim-body { grid-template-columns: 1fr; }
+      .sim-sidebar { border-right: none; border-bottom: 3px solid var(--border); flex-direction: row; overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a href="#" class="brand">
+      <div class="brand-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+        </svg>
+      </div>
+      BhuShan<span>ComicReader</span>
+    </a>
+
+    <div class="nav-links">
+      <a href="#preview" class="nav-link active">LIVE PREVIEW</a>
+      <a href="#features" class="nav-link">FEATURES</a>
+      <a href="#shortcuts" class="nav-link">SHORTCUTS</a>
+      <a href="#download" class="nav-link">DOWNLOAD</a>
+      <a href="#support" class="nav-link">SUPPORT</a>
+    </div>
+
+    <div class="nav-actions">
+      <a href="https://instagram.com/bhushverse" target="_blank" rel="noopener" class="btn btn-pink btn-icon" title="Instagram @bhushverse">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+        </svg>
+      </a>
+      <a href="https://github.com/bhushcodes" target="_blank" rel="noopener" class="btn btn-white btn-icon" title="GitHub @bhushcodes">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
+        </svg>
+      </a>
+      <button id="themeToggle" class="btn btn-cyan btn-sm">DARK MODE</button>
+      <a href="#download" class="btn btn-sm">DOWNLOAD</a>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section id="preview" class="container hero">
+    <div class="badges">
+      <span class="pill" style="background: var(--lime);">NATIVE macOS 14+</span>
+      <span class="pill" style="background: var(--pink); color:#fff;">ANDROID 8+</span>
+      <span class="pill" style="background: var(--cyan);">SWIFT 6 &amp; KOTLIN</span>
+      <span class="pill" style="background: var(--yellow);">YACREADER v2 SYNC</span>
+    </div>
+
+    <h1>
+      COMIC READING.<br />
+      <span class="word-box" style="background: var(--yellow); color:#171717;">BOLD</span>
+      <span class="word-box" style="background: var(--blue); color:#FFFFFF;">MAC &amp; ANDROID</span>
+      <span class="word-box" style="background: var(--pink); color:#FFFFFF;">ENERGY.</span>
+    </h1>
+
+    <p>
+      <strong>BhuShanComicReader</strong> brings the complete YACReader library, archive engine, and reading experience to native macOS and Android with a high-contrast Neo-Brutalism design.
+    </p>
+
+    <div class="hero-ctas">
+      <a href="https://github.com/bhushcodes/BhuShanComicReader/releases/download/v1.0.0/BhuShanComicReader.dmg" class="btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+        DOWNLOAD FOR MAC (.DMG)
+      </a>
+      <a href="https://github.com/bhushcodes/BhuShanComicReader/releases/download/v1.0.0/BhuShanComicReader-release.apk" class="btn btn-lime">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24a11.463 11.463 0 0 0-8.94 0L5.65 5.67c-.19-.29-.55-.38-.84-.22-.3.16-.42.54-.26.85l1.84 3.18C3.58 11.01 1.78 13.78 1.5 17h21c-.28-3.22-2.08-5.99-4.9-7.52zM7 14.5c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm10 0c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z"/></svg>
+        DOWNLOAD FOR ANDROID (.APK)
+      </a>
+      <a href="https://github.com/bhushcodes/BhuShanComicReader" target="_blank" rel="noopener" class="btn btn-white">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+        VIEW ON GITHUB
+      </a>
+    </div>
+
+    <!-- Interactive App Preview -->
+    <div class="sim-window">
+      <div class="sim-titlebar">
+        <div class="dots">
+          <div class="dot" style="background: #FF5F56;"></div>
+          <div class="dot" style="background: #FFBD2E;"></div>
+          <div class="dot" style="background: #27C93F;"></div>
+        </div>
+        <span>BhuShanComicReader — Interactive Library &amp; Reader Preview</span>
+        <span class="mono" style="font-size:0.72rem; background:#171717; color:#9EFF00; padding:2px 8px; border-radius:4px;">v1.0.0</span>
+      </div>
+      <div class="sim-body">
+        <div class="sim-sidebar">
+          <button class="sim-nav-item active" data-view="dashboard">Home Dashboard</button>
+          <button class="sim-nav-item" data-view="library">Comic Library</button>
+          <button class="sim-nav-item" data-view="reader">Reader Engine</button>
+          <button class="sim-nav-item" data-view="server">YACReader Server</button>
+        </div>
+        <div class="sim-main" id="simContent"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section id="features" class="container">
+    <div class="section-head">
+      <div class="accent-bar"></div>
+      <h2>ENGINEERED FOR <span class="word-box" style="background: var(--lime); color:#171717; font-size:0.9em;">MAC &amp; ANDROID</span></h2>
+    </div>
+    <p class="section-sub">Built natively in Swift 6 &amp; Kotlin Jetpack Compose with YACReader's full reading engine and server protocol.</p>
+
+    <div class="features-grid">
+      <div class="feature-card" style="background: var(--yellow);">
+        <div class="feature-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </div>
+        <h3>Multi-Format Archive Engine</h3>
+        <p>Random-access page streaming without loading entire archives into RAM. Supports CBZ, CBR, CB7, CBT, PDF, EPUB images, and image folders.</p>
+        <span class="feature-tag">CBZ • CBR • CB7 • PDF</span>
+      </div>
+
+      <div class="feature-card" style="background: var(--lime);">
+        <div class="feature-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+        </div>
+        <h3>4 Reading Modes &amp; Smart Spreads</h3>
+        <p>Single Page, Double Page (wide-spread &amp; cover-aware with shift offset), Manga Right-to-Left, and Continuous Vertical Scroll.</p>
+        <span class="feature-tag">Single • Double • RTL • Strip</span>
+      </div>
+
+      <div class="feature-card" style="background: var(--blue); color:#FFFFFF;">
+        <div class="feature-icon" style="color:#171717;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/></svg>
+        </div>
+        <h3>YACReaderLibrary Server Sync</h3>
+        <p>Connect to YACReaderLibraryServer over /v2 REST API to browse remote folders, stream pages, download comics, and sync reading progress.</p>
+        <span class="feature-tag">/v2 REST + Download</span>
+      </div>
+
+      <div class="feature-card" style="background: var(--pink); color:#FFFFFF;">
+        <div class="feature-icon" style="color:#171717;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+        <h3>Loupe, Pinch Zoom &amp; Filters</h3>
+        <p>Magnifying glass loupe on macOS, pinch-to-zoom on Android, real-time brightness/contrast/gamma adjustments, and 90° page rotation.</p>
+        <span class="feature-tag">CoreImage • ColorMatrix</span>
+      </div>
+
+      <div class="feature-card" style="background: var(--orange); color:#FFFFFF;">
+        <div class="feature-icon" style="color:#171717;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <h3>Metadata, Collections &amp; Bookmarks</h3>
+        <p>Auto-parses embedded ComicInfo.xml, provides a full metadata editor, custom collections, favorites, 3 page bookmarks, and resume-from-last-page.</p>
+        <span class="feature-tag">SQLite • Room • XML</span>
+      </div>
+
+      <div class="feature-card" style="background: var(--cyan);">
+        <div class="feature-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <h3>Duplicate Detection &amp; Safe Storage</h3>
+        <p>SHA-256 content hashing detects duplicate comic files across your library, with confirmation-guarded Trash/Delete operations.</p>
+        <span class="feature-tag">SHA-256 • Safe Delete</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Shortcuts Section -->
+  <section id="shortcuts" class="container">
+    <div class="section-head">
+      <div class="accent-bar" style="background: var(--pink);"></div>
+      <h2>READER <span class="word-box" style="background: var(--yellow); color:#171717; font-size:0.9em;">SHORTCUTS</span></h2>
+    </div>
+    <p class="section-sub">YACReader-compatible keyboard shortcuts on macOS and intuitive tap-zone + swipe gestures on Android.</p>
+
+    <div class="shortcuts-grid">
+      <div class="shortcut-card"><span>Next / Prev Page</span><span class="kbd">← / →</span></div>
+      <div class="shortcut-card"><span>Scroll Forward / Back</span><span class="kbd">Space / B</span></div>
+      <div class="shortcut-card"><span>Double Page Mode</span><span class="kbd">D</span></div>
+      <div class="shortcut-card"><span>Manga (RTL) Mode</span><span class="kbd">J</span></div>
+      <div class="shortcut-card"><span>Magnifying Glass</span><span class="kbd">Z</span></div>
+      <div class="shortcut-card"><span>Toggle Bookmark</span><span class="kbd">⌘M</span></div>
+      <div class="shortcut-card"><span>Go To Page</span><span class="kbd">G</span></div>
+      <div class="shortcut-card"><span>Thumbnail Strip</span><span class="kbd">S</span></div>
+      <div class="shortcut-card"><span>Fullscreen Mode</span><span class="kbd">F</span></div>
+      <div class="shortcut-card"><span>Zoom In / Out / Reset</span><span class="kbd">+ / - / 0</span></div>
+    </div>
+  </section>
+
+  <!-- Download Section -->
+  <section id="download" class="container">
+    <div class="download-banner">
+      <span class="pill" style="background:#171717; color:#FFFFFF;">v1.0.0 • RELEASE</span>
+      <h2>READY TO READ ON MAC &amp; ANDROID?</h2>
+      <p style="max-width:600px; margin:0 auto 22px; font-weight:600;">
+        Download the signed macOS DMG or Android APK directly from GitHub Releases, or clone and build from source.
+      </p>
+
+      <div class="hero-ctas" style="margin-bottom: 10px;">
+        <a href="https://github.com/bhushcodes/BhuShanComicReader/releases/download/v1.0.0/BhuShanComicReader.dmg" class="btn btn-dark">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+          DOWNLOAD BhuShanComicReader.dmg
+        </a>
+        <a href="https://github.com/bhushcodes/BhuShanComicReader/releases/download/v1.0.0/BhuShanComicReader-release.apk" class="btn btn-lime">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24a11.463 11.463 0 0 0-8.94 0L5.65 5.67c-.19-.29-.55-.38-.84-.22-.3.16-.42.54-.26.85l1.84 3.18C3.58 11.01 1.78 13.78 1.5 17h21c-.28-3.22-2.08-5.99-4.9-7.52z"/></svg>
+          DOWNLOAD BhuShanComicReader-release.apk
+        </a>
+        <a href="https://github.com/bhushcodes/BhuShanComicReader/releases/download/v1.0.0/BhuShanComicReader-debug.apk" class="btn btn-white">
+          DEBUG APK
+        </a>
+        <a href="https://github.com/bhushcodes/BhuShanComicReader" target="_blank" rel="noopener" class="btn btn-white">
+          SOURCE CODE ON GITHUB
+        </a>
+        <a href="https://onlychai.neocities.org/support?name=Bhushan%20Pawar&upi=7219678798%40yespop" target="_blank" rel="noopener" class="btn" style="background: var(--orange); color:#171717;">
+          ☕ SUPPORT • ONLYCHAI (UPI)
+        </a>
+      </div>
+
+      <div class="code-box">git clone https://github.com/bhushcodes/BhuShanComicReader.git</div>
+    </div>
+  </section>
+
+  <!-- Support & Connect Section -->
+  <section id="support" class="container">
+    <div class="section-head">
+      <div class="accent-bar" style="background: var(--orange);"></div>
+      <h2>SUPPORT &amp; <span class="word-box" style="background: var(--pink); color:#FFFFFF; font-size:0.9em;">CONNECT</span></h2>
+    </div>
+    <p class="section-sub">Enjoying BhuShanComicReader? Support future macOS &amp; Android updates or connect on GitHub &amp; Instagram!</p>
+
+    <div class="connect-grid">
+      <div class="connect-card" style="background: var(--orange); grid-column: span 2;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap;">
+          <div style="flex:1; min-width:260px; display:flex; flex-direction:column; gap:12px;">
+            <div class="feature-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/>
+              </svg>
+            </div>
+            <span class="pill" style="background:#171717; color:#FFFFFF; align-self:flex-start;">ONLYCHAI • UPI</span>
+            <h3>Buy Bhushan a Chai</h3>
+            <p>Pick an amount and scan the live UPI QR with GPay, PhonePe, Paytm, or any UPI app.</p>
+
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <button class="amt-btn" data-amt="10">₹10</button>
+              <button class="amt-btn" data-amt="25">₹25</button>
+              <button class="amt-btn active" data-amt="50">₹50</button>
+              <button class="amt-btn" data-amt="100">₹100</button>
+              <button class="amt-btn" data-amt="200">₹200</button>
+              <button class="amt-btn" id="customAmtBtn">₹ Custom</button>
+              <input id="customAmtInput" type="number" min="1" placeholder="Amount" style="display:none; width:90px; padding:5px 8px; border:2px solid #171717; border-radius:4px; font-family:'JetBrains Mono',monospace; font-weight:800; font-size:0.78rem;" />
+            </div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <div class="handle-pill" id="upiIdText">7219678798@yespop</div>
+              <button id="copyUpiBtn" class="btn btn-sm">COPY UPI</button>
+            </div>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <a id="payNowBtn" href="upi://pay?pa=7219678798@yespop&pn=Bhushan%20Pawar&am=50&cu=INR" class="btn btn-lime btn-sm">
+                ⚡ PAY ₹50 NOW
+              </a>
+              <a href="https://onlychai.neocities.org/support?name=Bhushan%20Pawar&upi=7219678798%40yespop" target="_blank" rel="noopener" class="btn btn-dark btn-sm">
+                ☕ ONLYCHAI PAGE
+              </a>
+            </div>
+          </div>
+
+          <div class="qr-box">
+            <div id="upiQr"></div>
+            <div id="qrLabel" style="font-weight:800; font-size:0.82rem; margin-top:8px;">Scan to pay ₹50</div>
+            <div style="font-size:0.68rem; font-weight:600; color:#474747;">GPay • PhonePe • Paytm • BHIM</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="connect-card" style="background: var(--cyan);">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
+          </svg>
+        </div>
+        <span class="pill" style="background: var(--yellow); align-self:flex-start;">GITHUB</span>
+        <h3>Follow @bhushcodes</h3>
+        <p>Explore the complete Swift &amp; Kotlin source code, file issues, and download macOS &amp; Android releases.</p>
+        <div class="handle-pill">github.com/bhushcodes/BhuShanComicReader</div>
+        <a href="https://github.com/bhushcodes/BhuShanComicReader" target="_blank" rel="noopener" class="btn btn-sm" style="align-self:flex-start;">
+          ↗ OPEN GITHUB REPO
+        </a>
+      </div>
+
+      <div class="connect-card" style="background: var(--pink); color:#FFFFFF;">
+        <div class="feature-icon" style="color:#171717;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+          </svg>
+        </div>
+        <span class="pill" style="background: var(--yellow); align-self:flex-start;">INSTAGRAM</span>
+        <h3>Follow @bhushverse</h3>
+        <p>See Neo-Brutalism UI breakdowns, macOS &amp; Android app previews, and upcoming dev drops.</p>
+        <div class="handle-pill">instagram.com/bhushverse</div>
+        <a href="https://instagram.com/bhushverse" target="_blank" rel="noopener" class="btn btn-sm" style="align-self:flex-start;">
+          ↗ FOLLOW @bhushverse
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <span>BhuShanComicReader</span>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a href="https://instagram.com/bhushverse" target="_blank" rel="noopener" class="btn btn-white btn-sm">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/></svg>
+        @bhushverse
+      </a>
+      <a href="https://github.com/bhushcodes" target="_blank" rel="noopener" class="btn btn-white btn-sm">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+        @bhushcodes
+      </a>
+      <a href="https://onlychai.neocities.org/support?name=Bhushan%20Pawar&upi=7219678798%40yespop" target="_blank" rel="noopener" class="btn btn-white btn-sm">☕ Support (UPI)</a>
+      <a href="https://github.com/bhushcodes/BhuShanComicReader" target="_blank" rel="noopener" class="btn btn-white btn-sm">GitHub Repo</a>
+    </div>
+  </footer>
+
+  <script>
+    const copyUpiBtn = document.getElementById('copyUpiBtn');
+    if (copyUpiBtn) {
+      copyUpiBtn.addEventListener('click', () => {
+        navigator.clipboard?.writeText('7219678798@yespop');
+        copyUpiBtn.textContent = 'COPIED!';
+        setTimeout(() => { copyUpiBtn.textContent = 'COPY UPI'; }, 1500);
+      });
+    }
+
+    // Self-contained pure-JS QR Code generator (Byte mode, ECC Level M, Versions 1-10)
+    const QR_CORE = (() => {
+      const EXP = new Uint8Array(512);
+      const LOG = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        EXP[i] = x;
+        LOG[x] = i;
+        x = (x << 1) ^ (x & 0x80 ? 0x11d : 0);
+      }
+      for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+      function gfMul(a, b) {
+        return a && b ? EXP[LOG[a] + LOG[b]] : 0;
+      }
+
+      function rsDiv(data, ecLen) {
+        let gen = [1];
+        for (let i = 0; i < ecLen; i++) {
+          const next = new Array(gen.length + 1).fill(0);
+          for (let j = 0; j < gen.length; j++) {
+            next[j] ^= gen[j];
+            next[j + 1] ^= gfMul(gen[j], EXP[i]);
+          }
+          gen = next;
+        }
+        const rem = new Uint8Array(ecLen);
+        for (let i = 0; i < data.length; i++) {
+          const factor = data[i] ^ rem[0];
+          rem.copyWithin(0, 1);
+          rem[ecLen - 1] = 0;
+          for (let j = 0; j < ecLen; j++) rem[j] ^= gfMul(gen[j + 1], factor);
+        }
+        return rem;
+      }
+
+      // Version table for ECC M: [version, totalDataBytes, ecBytesPerBlock, numBlocksGroup1, dataBytesGroup1, numBlocksGroup2, dataBytesGroup2, alignCenters]
+      const VERSIONS = [
+        null,
+        [1, 16, 10, 1, 16, 0, 0, []],
+        [2, 28, 16, 1, 28, 0, 0, [6, 18]],
+        [3, 44, 26, 1, 44, 0, 0, [6, 22]],
+        [4, 64, 18, 2, 32, 0, 0, [6, 26]],
+        [5, 86, 24, 2, 43, 0, 0, [6, 30]],
+        [6, 108, 16, 4, 27, 0, 0, [6, 34]],
+        [7, 124, 18, 4, 31, 0, 0, [6, 22, 38]],
+        [8, 154, 22, 2, 38, 2, 39, [6, 24, 42]],
+        [9, 182, 22, 3, 36, 2, 37, [6, 26, 46]],
+        [10, 216, 26, 4, 43, 1, 44, [6, 28, 50]]
+      ];
+
+      function encode(text) {
+        const bytes = new TextEncoder().encode(text);
+        let ver = VERSIONS.find((v, i) => i > 0 && bytes.length + 2 <= v[1]);
+        if (!ver) ver = VERSIONS[10];
+        const [v, totalData, ecPerBlock, g1Count, g1Len, g2Count, g2Len, align] = ver;
+        const size = v * 4 + 17;
+
+        // Bit stream: 0100 (byte mode), length (8 bits for v<=9, 16 for v>=10), data, terminator, pad
+        const bits = [];
+        const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+        pushBits(0b0100, 4);
+        pushBits(bytes.length, v <= 9 ? 8 : 16);
+        for (const b of bytes) pushBits(b, 8);
+        pushBits(0, Math.min(4, totalData * 8 - bits.length));
+        while (bits.length % 8 !== 0) bits.push(0);
+        const padBytes = [0xec, 0x11];
+        let pi = 0;
+        while (bits.length < totalData * 8) { pushBits(padBytes[pi % 2], 8); pi++; }
+
+        const dataBytes = new Uint8Array(totalData);
+        for (let i = 0; i < totalData; i++) {
+          let b = 0;
+          for (let j = 0; j < 8; j++) b = (b << 1) | bits[i * 8 + j];
+          dataBytes[i] = b;
+        }
+
+        // Split into blocks and compute ECC
+        const blocks = [], ecs = [];
+        let offset = 0;
+        for (let i = 0; i < g1Count; i++) {
+          const blk = dataBytes.slice(offset, offset + g1Len);
+          blocks.push(blk); ecs.push(rsDiv(blk, ecPerBlock)); offset += g1Len;
+        }
+        for (let i = 0; i < g2Count; i++) {
+          const blk = dataBytes.slice(offset, offset + g2Len);
+          blocks.push(blk); ecs.push(rsDiv(blk, ecPerBlock)); offset += g2Len;
+        }
+
+        const interleaved = [];
+        const maxBlk = Math.max(g1Len, g2Len);
+        for (let i = 0; i < maxBlk; i++) for (const b of blocks) if (i < b.length) interleaved.push(b[i]);
+        for (let i = 0; i < ecPerBlock; i++) for (const e of ecs) interleaved.push(e[i]);
+
+        // Matrix setup
+        const mat = Array.from({ length: size }, () => new Int8Array(size).fill(-1));
+        const isFn = Array.from({ length: size }, () => new Uint8Array(size));
+
+        function setFn(r, c, val) {
+          if (r >= 0 && r < size && c >= 0 && c < size) { mat[r][c] = val; isFn[r][c] = 1; }
+        }
+        function drawFinder(r, c) {
+          for (let dr = -1; dr <= 7; dr++) {
+            for (let dc = -1; dc <= 7; dc++) {
+              const inBox = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+              const dark = inBox && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+              setFn(r + dr, c + dc, dark ? 1 : 0);
+            }
+          }
+        }
+        drawFinder(0, 0);
+        drawFinder(0, size - 7);
+        drawFinder(size - 7, 0);
+
+        for (let i = 8; i < size - 8; i++) {
+          setFn(6, i, i % 2 === 0 ? 1 : 0);
+          setFn(i, 6, i % 2 === 0 ? 1 : 0);
+        }
+        setFn(size - 8, 8, 1);
+
+        for (const r of align) {
+          for (const c of align) {
+            if (isFn[r][c]) continue;
+            for (let dr = -2; dr <= 2; dr++) {
+              for (let dc = -2; dc <= 2; dc++) {
+                const dark = Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0);
+                setFn(r + dr, c + dc, dark ? 1 : 0);
+              }
+            }
+          }
+        }
+
+        // Reserve format info
+        for (let i = 0; i < 9; i++) {
+          if (!isFn[8][i]) isFn[8][i] = 1;
+          if (!isFn[i][8]) isFn[i][8] = 1;
+        }
+        for (let i = 0; i < 8; i++) {
+          if (!isFn[8][size - 1 - i]) isFn[8][size - 1 - i] = 1;
+          if (!isFn[size - 1 - i][8]) isFn[size - 1 - i][8] = 1;
+        }
+
+        // Place data bits with mask 0: (r + c) % 2 === 0
+        let bitIdx = 0;
+        const totalBits = interleaved.length * 8;
+        let up = true;
+        for (let col = size - 1; col > 0; col -= 2) {
+          if (col === 6) col--;
+          for (let i = 0; i < size; i++) {
+            const row = up ? size - 1 - i : i;
+            for (let dc = 0; dc < 2; dc++) {
+              const c = col - dc;
+              if (!isFn[row][c]) {
+                let bit = 0;
+                if (bitIdx < totalBits) {
+                  bit = (interleaved[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1;
+                  bitIdx++;
+                }
+                mat[row][c] = bit ^ ((row + c) % 2 === 0 ? 1 : 0);
+              }
+            }
+          }
+          up = !up;
+        }
+
+        // Format info for ECC M (00) + Mask 0 (000) -> 00000, BCH + XOR 101010000010010 = 101010000010010 (0x5412)
+        const fmt = 0x5412;
+        for (let i = 0; i < 15; i++) {
+          const bit = (fmt >> i) & 1;
+          if (i < 6) mat[i][8] = bit;
+          else if (i < 8) mat[i + 1][8] = bit;
+          else mat[size - 15 + i][8] = bit;
+
+          if (i < 8) mat[8][size - 1 - i] = bit;
+          else if (i < 9) mat[8][15 - i] = bit;
+          else mat[8][14 - i] = bit;
+        }
+        return mat;
+      }
+
+      function toSVG(text) {
+        const mat = encode(text);
+        const n = mat.length;
+        let rects = '';
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (mat[r][c] === 1) {
+              rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="#171717"/>`;
+            }
+          }
+        }
+        return `<svg viewBox="-2 -2 ${n + 4} ${n + 4}" width="136" height="136" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#FFFFFF"/>${rects}</svg>`;
+      }
+
+      return { toSVG };
+    })();
+
+    // Live UPI QR Generator
+    const qrContainer = document.getElementById('upiQr');
+    const qrLabel = document.getElementById('qrLabel');
+    const payNowBtn = document.getElementById('payNowBtn');
+    const customBtn = document.getElementById('customAmtBtn');
+    const customInput = document.getElementById('customAmtInput');
+
+    function updateUpiAmount(amount) {
+      const cleanAmt = Math.max(1, parseInt(amount, 10) || 50);
+      const upiUri = `upi://pay?pa=7219678798@yespop&pn=Bhushan%20Pawar&am=${cleanAmt}&cu=INR`;
+      qrLabel.textContent = `Scan to pay ₹${cleanAmt}`;
+      payNowBtn.textContent = `⚡ PAY ₹${cleanAmt} NOW`;
+      payNowBtn.href = upiUri;
+      qrContainer.innerHTML = QR_CORE.toSVG(upiUri);
+    }
+
+    document.querySelectorAll('.amt-btn[data-amt]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.amt-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        customInput.style.display = 'none';
+        updateUpiAmount(btn.dataset.amt);
+      });
+    });
+
+    if (customBtn && customInput) {
+      customBtn.addEventListener('click', () => {
+        document.querySelectorAll('.amt-btn').forEach(b => b.classList.remove('active'));
+        customBtn.classList.add('active');
+        customInput.style.display = 'inline-block';
+        customInput.focus();
+        if (customInput.value) updateUpiAmount(customInput.value);
+      });
+      customInput.addEventListener('input', () => {
+        if (customInput.value) updateUpiAmount(customInput.value);
+      });
+    }
+
+    updateUpiAmount(50);
+
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      themeToggle.textContent = document.body.classList.contains('dark') ? 'LIGHT MODE' : 'DARK MODE';
+    });
+
+    const views = {
+      dashboard: `
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+          <span class="pill" style="background:var(--yellow);">142 COMICS</span>
+          <span class="pill" style="background:var(--mint);">18 READING</span>
+          <span class="pill" style="background:var(--cyan);">24 FAVORITES</span>
+        </div>
+        <div style="font-weight:800; font-size:1.05rem;">CONTINUE READING</div>
+        <div class="sim-grid">
+          <div class="sim-comic"><div class="sim-cover" style="background:var(--yellow);">ISSUE #01</div><div style="font-weight:800; font-size:0.85rem;">Night of Owls</div><div class="mono" style="font-size:0.7rem;">Page 14 / 28</div></div>
+          <div class="sim-comic"><div class="sim-cover" style="background:var(--pink); color:#fff;">VOL. 04</div><div style="font-weight:800; font-size:0.85rem;">Manga RTL</div><div class="mono" style="font-size:0.7rem;">Page 88 / 192</div></div>
+          <div class="sim-comic"><div class="sim-cover" style="background:var(--mint);">CB7 • 7Z</div><div style="font-weight:800; font-size:0.85rem;">Cyber Strip</div><div class="mono" style="font-size:0.7rem;">Page 5 / 40</div></div>
+        </div>
+      `,
+      library: `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div style="font-weight:800; font-size:1.05rem;">COMIC LIBRARY (CBZ / CBR / CB7 / PDF)</div>
+          <span class="pill" style="background:var(--lime);">COMICINFO.XML PARSED</span>
+        </div>
+        <div class="sim-grid">
+          <div class="sim-comic"><div class="sim-cover" style="background:var(--cyan);">CBZ</div><div style="font-weight:800; font-size:0.85rem;">Sci-Fi Anthology</div></div>
+          <div class="sim-comic"><div class="sim-cover" style="background:var(--orange); color:#fff;">PDF</div><div style="font-weight:800; font-size:0.85rem;">Artbook 2026</div></div>
+          <div class="sim-comic"><div class="sim-cover" style="background:var(--yellow);">CBR</div><div style="font-weight:800; font-size:0.85rem;">Classic #12</div></div>
+        </div>
+      `,
+      reader: `
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <span class="pill" style="background:var(--yellow);">DOUBLE PAGE</span>
+          <span class="pill" style="background:var(--pink); color:#fff;">MANGA RTL</span>
+          <span class="pill" style="background:var(--lime);">CONTINUOUS</span>
+          <span class="pill" style="background:var(--cyan);">LOUPE (Z)</span>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; background:#171717; padding:14px; border:2.5px solid var(--border); border-radius:6px;">
+          <div style="height:170px; background:#FFF; border:2px solid #000; display:grid; place-items:center; color:#171717; font-weight:800;">PAGE 14</div>
+          <div style="height:170px; background:#FFE100; border:2px solid #000; display:grid; place-items:center; color:#171717; font-weight:800;">PAGE 15</div>
+        </div>
+      `,
+      server: `
+        <div style="font-weight:800; font-size:1.05rem; margin-bottom:10px;">YACREADERLIBRARY SERVER (/v2)</div>
+        <div style="border:2px solid var(--border); padding:12px; border-radius:6px; background:var(--surface-alt); margin-bottom:10px;">
+          <div class="mono" style="font-size:0.8rem;">http://192.168.1.10:8080 • Connected v2</div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <span class="pill" style="background:var(--lime);">STREAM REMOTE</span>
+          <span class="pill" style="background:var(--cyan);">DOWNLOAD TO DEVICE</span>
+          <span class="pill" style="background:var(--yellow);">PROGRESS SYNC</span>
+        </div>
+      `
+    };
+
+    const simContent = document.getElementById('simContent');
+    simContent.innerHTML = views.dashboard;
+    document.querySelectorAll('.sim-nav-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.sim-nav-item').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        simContent.innerHTML = views[btn.dataset.view];
+      });
+    });
+  </script>
+</body>
+</html>
