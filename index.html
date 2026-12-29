@@ -152,6 +152,7 @@
       margin: 0 auto;
       padding: 48px 20px;
     }
+    section[id] { scroll-margin-top: 84px; }
 
     /* Hero */
     .hero { text-align: center; padding-top: 36px; }
@@ -1124,6 +1125,46 @@
         document.querySelectorAll('.sim-nav-item').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         simContent.innerHTML = views[btn.dataset.view];
+      });
+    });
+
+    // Center clicked navbar section clearly below the sticky navbar
+    const navbarEl = document.querySelector('.navbar');
+    const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+
+    function setActiveNav(id) {
+      navLinks.forEach(link => {
+        link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+      });
+    }
+
+    document.querySelectorAll('.navbar a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', e => {
+        const href = anchor.getAttribute('href');
+        if (!href) return;
+        e.preventDefault();
+
+        if (href === '#') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          setActiveNav('preview');
+          return;
+        }
+
+        const target = document.querySelector(href);
+        if (!target) return;
+
+        const navHeight = navbarEl ? navbarEl.offsetHeight : 0;
+        const availableHeight = window.innerHeight - navHeight;
+        const rect = target.getBoundingClientRect();
+        const sectionTop = rect.top + window.scrollY;
+
+        const scrollTop = rect.height <= availableHeight
+          ? sectionTop - navHeight - (availableHeight - rect.height) / 2
+          : sectionTop - navHeight - 16;
+
+        window.scrollTo({ top: Math.max(0, scrollTop), behavior: 'smooth' });
+        setActiveNav(target.id);
+        history.replaceState(null, '', href);
       });
     });
   </script>
